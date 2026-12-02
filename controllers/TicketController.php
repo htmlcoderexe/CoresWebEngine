@@ -112,8 +112,8 @@ class TicketController
     #[Route('tickets/submit','tickets.submit')]
     public static function ShowSubmitForm($gid = -1)
     {
-        return ['entity_type'=>'tickets/submit',
-            'groups' => TicketGroup::GetAllGroups,
+        return ['entity_type'=>'ticket/submit',
+            'groups' => TicketGroup::GetAllGroups(),
             'group_id' => intval($gid)
         ];
     }
