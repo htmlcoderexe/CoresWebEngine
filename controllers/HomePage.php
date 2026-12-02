@@ -12,10 +12,12 @@ use Models\MusicTrack;
 use Models\Documents\Document;
 use Models\Pictures\PictureIngest;
 
+use \Route as Route;
+use \PostRoute as PostRoute;
 
 class HomePage
 {
-    #[\Route('main/default')]
+    #[Route('main/default')]
     public static function Homepage()
     {
         $id=(int) EngineCore::GetSetting('mainpage');
