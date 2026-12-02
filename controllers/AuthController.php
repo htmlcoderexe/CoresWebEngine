@@ -4,6 +4,7 @@ namespace Controllers;
 use Models\User\User;
 use Cores\EngineCore;
 use \Route as Route;
+use \PostRoute as PostRoute;
 
 /**
  * Provides routes for logging in/out and registering
@@ -12,14 +13,14 @@ use \Route as Route;
  */
 class AuthController
 {
-    #[Route('login')]
+    #[PostRoute('login/default')]
     public static function UserLogIn()
     {
         User::LogIn(EngineCore::POST('username'),EngineCore::POST('password'));
 	EngineCore::FromWhenceYouCame();
 	die();
     }
-    #[Route('logout')]
+    #[PostRoute('logout/default')]
     public static function UserLogOut()
     {
         User::LogOut();
