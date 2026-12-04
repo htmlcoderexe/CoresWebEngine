@@ -413,6 +413,13 @@ class EngineCore
         die;
     }
     
+    /**
+     * Displays a HTTP error message.
+     * @param int $code HTTP error code.
+     * @param string $message Error message, if not specified, the default message for the code is printed.
+     * @param string $title Error title, if not specified, the default title for the code is printed.
+     * @return Array a complete entity to pass to the output formatter.
+     */
     static function Error(int $code, string $message = '', string $title = '')
     {
         $entity = [
