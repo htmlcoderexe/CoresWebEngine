@@ -29,7 +29,17 @@ function emit_result($result)
     {
         case "text/html":
         {
-            $tpl = new Cores\TemplateProcessor($viewname,false,'views/');
+            $tpl = TemplateProcessor::Load($viewname,'views/');
+            if(!$tpl)
+            {
+                Common\HTTPHeaders::Status(500);
+                $tpl = TemplateProcessor::Load("errors/500","views/");
+                if(!$tpl)
+                {
+                    die("There was an error trying to display the error. The server probably needs to be fixed.");
+                }
+                $result = EngineCore::Error(code: 500, message: "Error loading view \"$viewname\"", title: "Server Error");
+            }
             $tpl->tokens = $result;
             EngineCore::SetPageContent($tpl->process(true));
             break;
@@ -104,7 +114,7 @@ header("Content-Security-Policy:  frame-ancestors 'self' ".BASE_URI);
 $result = "";
 if(EngineCore::IsPOST() && !\Common\CSRF::VerifyToken())
 {
-$result = EngineCore::Error(code: 403, message: "CSRF error.");
+    $result = EngineCore::Error(code: 403, message: "CSRF error.");
 }
 
 EngineCore::$CurrentUser=User::GetCurrentUser();
@@ -175,7 +185,7 @@ if(isset($_SESSION['autherror']))
 	$aerr=",aerr=Incorrect username/password";
 	unset($_SESSION['autherror']);
 }
-EngineCore::AddSideBar("&nbsp;", (new TemplateProcessor("membercard".$aerr))->process(true),"/userpanel");
+EngineCore::AddSideBar("&nbsp;", (TemplateProcessor::Load("membercard".$aerr))->process(true),"/userpanel");
 
 
 
