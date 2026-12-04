@@ -1,7 +1,7 @@
 <?php
 namespace Models\Documents;
 use \Models\File as File;
-use \DBHelper as DBHelper;
+use \Common\DBHelper as DBHelper;
 /**
  * Description of Document
  *

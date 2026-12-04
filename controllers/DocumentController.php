@@ -67,8 +67,8 @@ class DocumentController
             'certs'=>7,
             'references'=>8
             ];
-        $uid = intval(\EngineCore::$CurrentUser->userid);
-        $entity_type = 'docs/doclistview';
+        $uid = intval(EngineCore::$CurrentUser->userid);
+        $entity_type = 'docs/doclist';
         $docs = null;
         $entity = [];
         if($cat!='')
