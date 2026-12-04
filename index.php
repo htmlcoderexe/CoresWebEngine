@@ -20,7 +20,8 @@ function emit_result($result)
     $viewname = $result['entity_type'];
     $accepts = Common\HTTPHeaders::GetAccepts($_SERVER['HTTP_ACCEPT']);
     $mime = $accepts[0]['mime'];
-    if(isset($result['error']))
+    $errorcode = intval($result['error'] ?? 200);
+    if($errorcode != 200)
     {
         Common\HTTPHeaders::Status($result['error']);
     }
