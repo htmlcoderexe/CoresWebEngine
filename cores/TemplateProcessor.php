@@ -53,7 +53,12 @@ class TemplateProcessor
 			
 		}
 		$this->tplprefix = $this->specialdir == '' ? $this->tplprefix : $this->specialdir;
-		$this->contents=file_get_contents(($this->isLayout?self::$layoutsdir:$this->tplprefix).$file.$this->tplpostfix) or die("File not found: $file");
+                $filename = ($this->isLayout?self::$layoutsdir:$this->tplprefix).$file.$this->tplpostfix;
+                if(!file_exists($filename))
+                {
+                    die("File not found: $file");
+                }
+		$this->contents=file_get_contents($filename);
 		$this->cb=$this->contents;
                 $this->fname=$file;
 		//var_dump($this);
