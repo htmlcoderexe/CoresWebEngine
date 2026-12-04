@@ -1,6 +1,6 @@
 <?php
 namespace Models\Documents;
-use \DBHelper as DBHelper;
+use \Common\DBHelper as DBHelper;
 use \Models\File as File;
 /**
  * Description of DocumentFile

@@ -28,7 +28,7 @@ class DocumentController
         {
             $entity = (array)$doc;
             //$docview=new \TemplateProcessor("docs/viewdoc");
-            $entity['tags'] = \Tag::GetTags($doc->id,"document");
+            $entity['tags'] = Tag::GetTags($doc->id,"document");
             //$docview->tokens['tags'] = $tags;
             //$link= new \TemplateProcessor("docs/filelink");
             $links="";
