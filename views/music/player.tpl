@@ -479,13 +479,12 @@
         {
             fetch(this.libraryUrl,
 {
-    method: "POST",
+    method: "GET",
     mode: "cors", // <-- Change this
     headers: {
         "Accept":"application/json", 
-        "Content-Type":"application/json"
-    },
-    body: "{}"
+        "Content-Type":"application/x-www-form-urlencoded"
+    }
 })
                 .then((response)=>{
                 if(response.ok)
