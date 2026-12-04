@@ -8,6 +8,7 @@
 namespace Controllers;
 use \Route;
 use \Cores\Router;
+use \Cores\EngineCore;
 
 /**
  * Description of DebugInstrumentation
@@ -24,5 +25,11 @@ class DebugInstrumentation
         var_dump(Router::$RoutePermissions);
         var_dump(Router::$PostRoutePermissions);
         die;
+    }
+    #[Route('debug/forcecode','super')]
+    public static function ForceErrorCode($code = 200)
+    {
+        $code = intval($code);
+        return EngineCore::Error($code);
     }
 }
