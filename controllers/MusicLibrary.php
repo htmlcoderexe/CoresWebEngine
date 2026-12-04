@@ -13,6 +13,12 @@ use Cores\EngineCore;
  */
 class MusicLibrary
 {
+    #[Route('music/default')]
+    public static function ShowMusicHomepage()
+    {
+        return self::ShowPlayer();
+    }
+    
     #[Route('music/getlibrary')]
     public static function GetMusicLibrary()
     {
