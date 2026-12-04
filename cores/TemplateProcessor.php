@@ -4,18 +4,12 @@ namespace Cores;
 require_once("TemplateProcessor.functions.php");
 class TemplateProcessor
 {
-        private static $layoutsdir = "layouts/";
-	private $tplprefix="templates/";
-	private $tplpostfix=".tpl";
-	private $tplfpostfix=".tpl.php";
 	private $tplfuncprefix="TemplateFunction";
 	private $builtinfuncprefix="TemplateProcessorBuiltin";
 	private $contents;
 	private $fname;
 	private $cb;
-        private $isLayout;
         
-        private $specialdir = '';
         
         private $pointer;
         private $chars;
@@ -31,37 +25,48 @@ class TemplateProcessor
 	protected $symbols=array('{','}','%');
 	
         
+        public $baseDir;
 	public $tokens;
         
         public const EMPTY_NODE = [["type"=>"literal","stringval"=>""]];
         
-        function __construct($file,$useLayout=false,$dir = '')
+        public const TPL_DIR = "templates/";
+        public const LAYOUT_DIR ="layouts/";
+        public const VIEWS_DIR = "views/";
+        public const TPL_POSTFIX = ".tpl";
+        public const TPL_CODE_POSTFIX = ".tpl.php";
+        
+        function __construct(string $data, string $fname, array $tokens = [], string $baseDir = self::TPL_DIR)
+        {
+            $this->baseDir = $baseDir;
+            $this->tokens=$tokens;
+            $this->contents=$data;
+            $this->cb=$this->contents;
+            $this->fname=$fname;
+        }
+        
+        public static function Load($file,$baseDir = self::TPL_DIR)
 	{
-            $this->isLayout=$useLayout;
-            $this->specialdir = $dir;
-		$this->tokens=Array();
-		if(strpos($file,",")!==false)
-		{
-			$args=explode(",",$file);
-			$file=array_shift($args);
-			for($i=0;$i<count($args);$i++)
-			{
-				$kvp=explode("=",$args[$i],2);
-				$this->tokens[$kvp[0]]=$kvp[1];
-				//var_dump($this->tokens);
-			}
-			
-		}
-		$this->tplprefix = $this->specialdir == '' ? $this->tplprefix : $this->specialdir;
-                $filename = ($this->isLayout?self::$layoutsdir:$this->tplprefix).$file.$this->tplpostfix;
-                if(!file_exists($filename))
+            $filename = $baseDir.$file.self::TPL_POSTFIX;
+            if(!file_exists($filename))
+            {
+                return null;
+            }
+            $tokens = [];
+            if(strpos($file,",")!==false)
+            {
+                $args=explode(",",$file);
+                $file=array_shift($args);
+                for($i=0;$i<count($args);$i++)
                 {
-                    die("File not found: $file");
+                    $kvp=explode("=",$args[$i],2);
+                    $tokens[$kvp[0]]=$kvp[1];
                 }
-		$this->contents=file_get_contents($filename);
-		$this->cb=$this->contents;
-                $this->fname=$file;
-		//var_dump($this);
+
+            }
+            $data = file_get_contents($filename);
+            $tpl = new TemplateProcessor(data: $data, fname: $file, tokens: $tokens, baseDir: $baseDir);
+            return $tpl;
 	}
 	
 
@@ -251,7 +256,11 @@ class TemplateProcessor
                 }
                 $params[$paramname]=$paramvalue;
             }
-            $t = new TemplateProcessor(file: $template);//, dir:$this->specialdir);
+            $t = TemplateProcessor::Load(file: $template);
+            if(!$t)
+            {
+                return ["type"=>"literal","stringval"=>"Error loading $template"];
+            }
             $t->tokens=$params;
             return ["type"=>"literal","stringval"=>$t->do_new_parser()];
         }
@@ -261,7 +270,11 @@ class TemplateProcessor
             $this->process_nodelist($node['object']);
             $object  = (array)array_pop($this->varstack);
             
-            $t = new TemplateProcessor(file: $template, dir:$this->specialdir);
+            $t = TemplateProcessor::Load(file: $template, baseDir:$this->baseDir);
+            if(!$t)
+            {
+                return ["type"=>"literal","stringval"=>"Error loading $template"];
+            }
             $t->tokens=$object;
             return ["type"=>"literal","stringval"=>$t->do_new_parser()];
         }
@@ -276,7 +289,7 @@ class TemplateProcessor
             {
                 $params[]=$this->process_nodelist($param);
             }
-            $ffname=($this->isLayout?self::$layoutsdir:$this->tplprefix).$this->fname.$this->tplfpostfix;
+            $ffname=$this->baseDir.$this->fname.self::TPL_CODE_POSTFIX;
 		if(!file_exists($ffname)) //if it ain't there, what's the point anyway
                 {
                     EngineCore::Write2Debug("couldn't load \"$ffname\"<br />");
@@ -977,10 +990,10 @@ class TemplateProcessor
         {
             if(EngineCore::$DEBUG)
             {
-                echo "\r\n<!-- " . $this->tplprefix . $this->fname . $this->tplpostfix . "-->\r\n";
+                echo "\r\n<!-- " . $this->baseDir . $this->fname . self::TPL_POSTFIX . "-->\r\n";
             }
             echo $this->do_new_parser();
-            echo "\r\n<!-- end of " . $this->tplprefix . $this->fname . $this->tplpostfix . "-->\r\n";
+            echo "\r\n<!-- end of " . $this->baseDir . $this->fname . self::TPL_POSTFIX . "-->\r\n";
         }
         else
         {
@@ -992,7 +1005,7 @@ class TemplateProcessor
             $time = explode(' ', $time);
             $time = $time[1] + $time[0];
             $currenttime = $time;
-                $result = "\r\n<!-- " . $this->tplprefix . $this->fname . $this->tplpostfix . "-->\r\n" . $this->do_new_parser() . "\r\n<!-- end of " . $this->tplprefix . $this->fname . $this->tplpostfix . "-->\r\n";
+                $result = "\r\n<!-- " . $this->baseDir . $this->fname . self::TPL_POSTFIX . "-->\r\n" . $this->do_new_parser() . "\r\n<!-- end of " . $this->baseDir . $this->fname . self::TPL_POSTFIX . "-->\r\n";
                 $time = microtime();
         $time = explode(' ', $time);
         $time = $time[1] + $time[0];
