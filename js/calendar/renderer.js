@@ -329,15 +329,20 @@ function RenderMonthCalendar(events, future_events, markers, y, m, container, he
     // weeks
     let firstweek = getISOWeek(today);
     let cellyear = y;
+    if(m == 1 && firstweek > 51)
+    {
+        cellyear -=1;
+    }
     for(let i = 0; i<numweeks;i++)
     {
         weeks.appendChild(emitWeekCell(firstweek,cellyear,firstweek));
         firstweek++;
-        if(firstweek>52)
-        {
-            firstweek = 1;
-            cellyear++;
-        }
+            let lastweek = getISOWeek(new Date(cellyear, 11, 28));
+            if(firstweek>lastweek)
+            {
+                firstweek = 1;
+                cellyear++;
+            }
     }
     
     if(currentmonth)
@@ -507,6 +512,8 @@ function RenderWeekCalendar(week,year,events,styles,agenda,topheader)
     let fmt = new Intl.DateTimeFormat(undefined, opts);
 
     let Monday = getDateOfIsoWeek(week, year);
+    let Sunday = new Date(Monday.valueOf());
+    Sunday.setDate(Sunday.getDate()+6);
 
     for(let wd = 0; wd<7;wd++)
     {
@@ -558,16 +565,17 @@ function RenderWeekCalendar(week,year,events,styles,agenda,topheader)
     a_nx.innerHTML = '&rarr;'; // hear me rawr lmao
 
     // wraparounds
-
+    let this_year_last_week = getISOWeek(new Date(year, 11, 28));
+    let prev_year_last_week = getISOWeek(new Date(year-1, 11, 28));
     let p_y = week==1?year-1:year;
-    let p_w = week==1?52:week-1;
-    let n_y = week==52?year+1:year;
-    let n_w = week==52?1:week+1;
+    let p_w = week==1?prev_year_last_week:week-1;
+    let n_y = week==this_year_last_week?year+1:year;
+    let n_w = week==this_year_last_week?1:week+1;
     let ytext = Monday.getFullYear();
     // display weeks straddling the year with both years ok
-    if(Monday.getFullYear() < year)
+    if(Monday.getFullYear() != Sunday.getFullYear())
     {
-        ytext+="-"+(Monday.getFullYear()+1);
+        ytext+="-"+(Sunday.getFullYear());
     }
     a_pr.href = '/calendar/view/week/'+p_y+"/"+p_w;
     a_mn.href = '/calendar/view/month/'+Monday.getFullYear()+"/"+(Monday.getMonth()+1);
