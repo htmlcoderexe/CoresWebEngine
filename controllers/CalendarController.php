@@ -16,13 +16,27 @@ use Route;
  */
 class CalendarController
 {
+    #[Route('calendar/default','calendar.view')]
+    public static function ShowCalendarHome()
+    {
+        return self::ShowMonth();
+    }
+    
     #[Route('calendar/view/month','calendar.view')]
     public static function ShowMonth($year = 0, $month = 0)
     {
         EngineCore::AddScript('/js/calendar/renderer.js');
         EngineCore::AddStyle('/css/calendar/main.css');
         $m = intval($month);
+        if($m==0)
+        {
+            $m=intval(date(format:  "m", timestamp:  time()));
+        }
         $y = intval($year);
+        if($y==0)
+        {
+            $y=intval(date(format:  "Y", timestamp:  time()));
+        }
         $recurrings= RecurringEvent::CheckMonth($y,$m);
         $all_events = Scheduler::CheckMonth($y,$m);
         
