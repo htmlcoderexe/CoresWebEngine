@@ -37,7 +37,7 @@ class HomePage
     public static function ShowFullScreen()
     {
         EngineCore::RawModeOn();
-        (new TemplateProcessor("fullscreenframe"))->process();
+        (TemplateProcessor::Load("fullscreenframe"))->process();
         die();
     }
     #[Route('main/crankjobs')]

@@ -146,7 +146,7 @@ class EngineCore
      */
     public static function AppendTemplate($template)
     {
-        self::AddPageContent((new TemplateProcessor($template))->process(true));
+        self::AddPageContent((TemplateProcessor::Load($template))->process(true));
     }
     
     public static function AddScript(string $scriptURL)
@@ -244,7 +244,7 @@ class EngineCore
     
     public static function LayoutComponent($name)
     {
-        return new TemplateProcessor(self::$Layout . DIRECTORY_SEPARATOR . $name , true);
+        return TemplateProcessor::Load($name, TemplateProcessor::LAYOUT_DIR . self::$Layout . DIRECTORY_SEPARATOR);
     }
     /**
      * Write an error to the user session to be retrieved later
