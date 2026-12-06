@@ -418,7 +418,12 @@ function RenderWeekCalendar(week,year,events,styles,agenda,topheader)
 
     for(let wd = 1; wd <8; wd++)
     {
-        let sortedDay = events[wd]?.sort(timeSort);
+        let sortedDay = [];
+        let eventsonday = events[wd];
+        if(eventsonday)
+        {
+            sortedDay = eventsonday.sort(timeSort);
+        }
         console.log(sortedDay);
         if(sortedDay.length<1)
         {
@@ -426,7 +431,10 @@ function RenderWeekCalendar(week,year,events,styles,agenda,topheader)
         }
         let filteredDay = [];
         sortedDay.forEach((d)=>{
-            let style = styles[d.category] ?? {agenda_colour: '#7f7f7f'};
+            let style = styles[d.category];
+            if(!style){
+                style = {agenda_colour: '#7f7f7f'};
+            }
             d.colour =  style.agenda_colour;
             if(d.colour!='#000000')
             {
@@ -594,8 +602,12 @@ function RenderEvent(event, container, tpl, showdate = true)
     let opts = {day: 'numeric', month: 'long',year: 'numeric'};
     let fmt = new Intl.DateTimeFormat(undefined, opts);
     
-    
-    $q('.cal-display-event-title',tpl).innerText = event.title ?? "<Untitled>";
+    let etitle = event.title;
+    if(!etitle)
+    {
+        etitle =  "<Untitled>";
+    }
+    $q('.cal-display-event-title',tpl).innerText = etitle;
     
     if(showdate)
     {
@@ -606,8 +618,12 @@ function RenderEvent(event, container, tpl, showdate = true)
     {
         $q('.cal-display-event-is-recurring',tpl).style.display = 'none';
     }
-    
-    $q('.cal-description',tpl).innerText = event.description ?? "(no description)";
+    let edesc = event.description;
+    if(!edesc)
+    {
+        edesc = "(no description)";
+    }
+    $q('.cal-description',tpl).innerText = edesc;
     
     $q('.cal-display-event-duration',tpl).innerText = GetTimeString(event);
     

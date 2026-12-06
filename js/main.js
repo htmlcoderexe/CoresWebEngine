@@ -6,16 +6,31 @@ function $(n)
 
 function $id(id, node = null)
 {
-    return (node ?? document).getElementById(id);
+    let target = node;
+    if(!target)
+    {
+        target = document;
+    }
+    return target.getElementById(id);
 }
 
 function $q(s, node = null)
 {
-    return (node ?? document).querySelector(s);
+    let target = node;
+    if(!target)
+    {
+        target = document;
+    }
+    return target.querySelector(s);
 }
 function $qa(s, node = null)
 {
-    return (node ?? document).querySelectorAll(s);
+    let target = node;
+    if(!target)
+    {
+        target = document;
+    }
+    return target.querySelectorAll(s);
 }
 
 
