@@ -1,7 +1,13 @@
 <?php
 namespace Models\Documents;
-use \Models\File as File;
+
 use \Common\DBHelper as DBHelper;
+use \Common\EpubParser;
+use \Common\EVA;
+use \Models\File as File;
+use \Models\Pictures\Picture;
+use \Models\Tags\Tag;
+
 /**
  * Description of Document
  *

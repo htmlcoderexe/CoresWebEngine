@@ -1,6 +1,9 @@
 <?php
 namespace Common;
 
+use SimpleXMLElement;
+use ZipArchive;
+
 /**
  * Provides functionality to extract data from EPUB files.
  *
