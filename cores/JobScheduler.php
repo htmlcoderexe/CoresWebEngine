@@ -1,6 +1,9 @@
 <?php
 namespace Cores;
+
 use Common\DBHelper;
+use Models\File;
+use Models\Pictures\Picture;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
