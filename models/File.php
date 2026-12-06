@@ -107,9 +107,9 @@ class File
         return $handle;
     }
     
-    public function UpdateSize()
+    public function UpdateSize($size = -1)
     {
-        $this->size = filesize(File::GetFilePath($this->blobid));
+        $this->size =($size === -1) ? filesize(File::GetFilePath($this->blobid)) : $size;
         DBHelper::Update(self::TABLE,['size'=>$this->size],['blobid'=>$this->blobid]);
     }
     
@@ -208,7 +208,7 @@ class File
         return $filename;
     }
     
-    public static function FindDupe($hash, $size)
+    public static function FindDupe($hash, $size) : string
     {
         $fields = ['blobid'];
         $q = DBHelper::Select(self::TABLE,$fields,['hash'=>$hash,'size'=>$size]);
@@ -220,7 +220,7 @@ class File
         return "";
     }
     
-    public static function GetFileDir($blobname)
+    public static function GetFileDir($blobname) : string
     {
         $dir1=$blobname[0].$blobname[1];
         $dir2=$blobname[2].$blobname[3];
@@ -228,13 +228,13 @@ class File
         $path2=self::FILESTORE_PATH.DIRECTORY_SEPARATOR.$dir1.DIRECTORY_SEPARATOR.$dir2;
         return $path2;
     }
-    public static function GetFilePath($blobname)
+    public static function GetFilePath($blobname) : string
     {
         $dir = File::GetFileDir($blobname);
         return $dir .DIRECTORY_SEPARATOR.$blobname;
     }
     
-    public static function New($filename)
+    public static function New($filename) : File | null
     {
         $fname = basename($filename);
         $ext = pathinfo($fname)['extension'] ?? "";

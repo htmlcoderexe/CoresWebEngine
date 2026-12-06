@@ -88,7 +88,7 @@ class Picture
         
     }
     
-    public static function Load($id)
+    public static function Load($id) : Picture | null
     {
         $fields = [
             'blobid','thumbnail',
@@ -119,14 +119,14 @@ class Picture
      * @param int $h
      * @return float Scale factor
      */
-    public static function ScaleThumbnail($w, $h)
+    public static function ScaleThumbnail($w, $h) : float
     {
         
         $limiter = max($w, $h);
         return self::MAXIMUM_DIMENSION / $limiter;
     }
     
-    public static function Create($blob, $thumb, $w, $h, $title, $text, $ext,$filedate,$totaldate)
+    public static function Create($blob, $thumb, $w, $h, $title, $text, $ext,$filedate,$totaldate) : Picture | null
     {
         DBHelper::Insert(self::TABLE,[
             null,
@@ -139,7 +139,7 @@ class Picture
         return Picture::Load($id);
     }
     
-    public static function GetImageType($filename)
+    public static function GetImageType($filename) : string | null
     {
          $types = ['png','gif','jpeg'];
         // reset the extension
@@ -171,7 +171,7 @@ class Picture
         return $ext;
     }
     
-    public static function FromFile($blobid)
+    public static function FromFile($blobid) : Picture | null
     {
         $past0 = (new DateTimeImmutable())->SetISODate(1600,1);
         // this will keep "to be attempted" types for later
@@ -265,6 +265,7 @@ class Picture
             imagepng($thumb, $hThumbFile);
             fclose($hThumbFile);
             $thumb_file->UpdateSize();
+            $thumb_file->UpdateHash();
             $new_pic_thumb_blob = $thumb_file->blobid;
             //$thumb_file->evaobj->Save();
         }
@@ -282,7 +283,7 @@ class Picture
      * @param type $dir
      * @return bool | \Picture
      */
-    public static function Ingest($dir)
+    public static function Ingest($dir) : Picture | bool
     {
         echo "ingesting from $dir...<br />";
         $filename = File::SelectNextFile($dir);
@@ -316,7 +317,7 @@ class Picture
         return true;
     }
     
-    public static function FromUpload($uploadArray, $index = -1)
+    public static function FromUpload($uploadArray, $index = -1) : Picture | null
     {
         // get the correct temp file
         $tempname = $index == -1 ? $uploadArray['tmp_name'] : $uploadArray['tmp_name'][$index];
@@ -346,7 +347,7 @@ class Picture
         return null;        
     }
     
-    public static function FromURL($URL)
+    public static function FromURL($URL) : Picture | null
     {
         $tmp = tmpfile();
         $tempname = stream_get_meta_data($tmp)['uri'];
@@ -358,6 +359,7 @@ class Picture
         ]);
         $output = file_get_contents($URL,false,$context);
         fwrite($tmp,$output);
+        $filesize = filesize($tempname);
         // is it a picture?
         $imagetype = self::GetImageType($tempname);
         fclose($tmp);
@@ -367,7 +369,6 @@ class Picture
             return null;
         }
         // check for dupes
-        $filesize = filesize($tempname);
         $dupeBlobID = File::FindDupe(File::DoHash($tempname),$filesize);
         if($dupeBlobID)
         {
@@ -381,6 +382,7 @@ class Picture
             // use new file if success
             $targetpath = File::GetFilePath($newFile->blobid);
             file_put_contents($targetpath,$output);
+            $newFile->UpdateSize($filesize);
             return self::FromFile($newFile->blobid);
         }
         // fail...
@@ -389,7 +391,7 @@ class Picture
     }
     
     
-    public static function GetGallery($picIDs)
+    public static function GetGallery($picIDs) : array
     {
         if(!is_array($picIDs) || count($picIDs)<1)
         {
@@ -435,7 +437,7 @@ class Picture
         return $results;
     }
     
-    public static function Find($tags,$string)
+    public static function Find($tags,$string) : array
     {
         $tag_ids=[];
         if(count($tags)==1)
